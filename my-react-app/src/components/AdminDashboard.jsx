@@ -1,9 +1,11 @@
 import { useState, useEffect } from 'react';
 import { collection, onSnapshot, query, orderBy } from 'firebase/firestore';
 import { db } from '../firebase';
+import { PhotoManagement } from './PhotoManagement';
 import '../styles/AdminDashboard.css';
 
 export function AdminDashboard() {
+  const [activeTab, setActiveTab] = useState('dashboard');
   const [stats, setStats] = useState({
     totalPhotos: 0,
     totalUsers: new Set(),
@@ -91,6 +93,24 @@ export function AdminDashboard() {
     <div className="admin-dashboard">
       <h1>📊 Admin Dashboard</h1>
 
+      {/* Tabs */}
+      <div className="admin-tabs">
+        <button
+          className={`admin-tab ${activeTab === 'dashboard' ? 'active' : ''}`}
+          onClick={() => setActiveTab('dashboard')}
+        >
+          Dashboard
+        </button>
+        <button
+          className={`admin-tab ${activeTab === 'photos' ? 'active' : ''}`}
+          onClick={() => setActiveTab('photos')}
+        >
+          Photo Management
+        </button>
+      </div>
+
+      {activeTab === 'dashboard' && (
+      <>
       {/* Summary Cards */}
       <div className="stats-grid">
         <div className="stat-card">
@@ -168,6 +188,10 @@ export function AdminDashboard() {
           <p>No photos yet. Users will upload photos here.</p>
         </div>
       )}
+      </>
+      )}
+
+      {activeTab === 'photos' && <PhotoManagement />}
     </div>
   );
 }

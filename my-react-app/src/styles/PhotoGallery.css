@@ -133,6 +133,7 @@
 }
 
 .delete-btn,
+.flag-btn,
 .close-btn {
   padding: 0.75rem 1.5rem;
   border: none;
@@ -152,6 +153,20 @@
 
 .delete-btn:hover {
   background-color: #c0392b;
+}
+
+.flag-btn {
+  background-color: #ff9800;
+  color: white;
+}
+
+.flag-btn:hover:not(:disabled) {
+  background-color: #f57c00;
+}
+
+.flag-btn:disabled {
+  background-color: #cccccc;
+  cursor: not-allowed;
 }
 
 .close-btn {

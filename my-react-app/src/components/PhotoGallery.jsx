@@ -1,14 +1,17 @@
 import { useState, useEffect } from 'react';
-import { collection, onSnapshot, query, orderBy, deleteDoc, doc } from 'firebase/firestore';
+import { collection, onSnapshot, query, orderBy, deleteDoc, doc, updateDoc } from 'firebase/firestore';
 import { db } from '../firebase';
+import { useAuth } from '../hooks/useAuth';
 import '../styles/PhotoGallery.css';
 
 export function PhotoGallery() {
+  const { user } = useAuth();
   const [photos, setPhotos] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [deleteError, setDeleteError] = useState(null);
   const [selectedPhoto, setSelectedPhoto] = useState(null);
+  const [flagging, setFlagging] = useState(false);
 
   useEffect(() => {
     setLoading(true);
@@ -19,10 +22,12 @@ export function PhotoGallery() {
       );
 
       const unsubscribe = onSnapshot(q, (snapshot) => {
-        const docs = snapshot.docs.map(doc => ({
-          id: doc.id,
-          ...doc.data()
-        }));
+        const docs = snapshot.docs
+          .filter(doc => !doc.data().flagged) // Hide flagged photos
+          .map(doc => ({
+            id: doc.id,
+            ...doc.data()
+          }));
         setPhotos(docs);
         setLoading(false);
       }, (err) => {
@@ -49,6 +54,34 @@ export function PhotoGallery() {
       setSelectedPhoto(null);
     } catch (err) {
       setDeleteError(err.message);
+    }
+  };
+
+  const handleFlag = async (photoId) => {
+    if (!user) {
+      alert('Please log in to report photos');
+      return;
+    }
+
+    if (!window.confirm('Report this photo for inappropriate content?')) {
+      return;
+    }
+
+    setFlagging(true);
+    try {
+      setDeleteError(null);
+      await updateDoc(doc(db, 'photos', photoId), {
+        flagged: true,
+        flaggedAt: new Date().toISOString(),
+        flaggedBy: user.email
+      });
+      setPhotos(photos.filter(p => p.id !== photoId));
+      setSelectedPhoto(null);
+      alert('Thank you! This photo has been reported and hidden pending review.');
+    } catch (err) {
+      setDeleteError(err.message);
+    } finally {
+      setFlagging(false);
     }
   };
 
@@ -113,6 +146,13 @@ export function PhotoGallery() {
                   className="delete-btn"
                 >
                   Delete Photo
+                </button>
+                <button
+                  onClick={() => handleFlag(selectedPhoto.id)}
+                  className="flag-btn"
+                  disabled={flagging}
+                >
+                  {flagging ? 'Reporting...' : '⚠️ Report'}
                 </button>
                 <button
                   onClick={() => setSelectedPhoto(null)}
