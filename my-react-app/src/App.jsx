@@ -5,6 +5,7 @@ import { Hero } from './components/Hero'
 import { PhotoUpload } from './components/PhotoUpload'
 import { MultipleUpload } from './components/MultipleUpload'
 import { PhotoGallery } from './components/PhotoGallery'
+import { ReviewPhotos } from './components/ReviewPhotos'
 import { AdminDashboard } from './components/AdminDashboard'
 import { useAdmin } from './hooks/useAdmin'
 import './styles/buttons.css'
@@ -25,10 +26,11 @@ function App() {
       </header>
 
       <main className="app-main">
-        {currentPage !== 'admin' && <Hero />}
+        {currentPage !== 'admin' && currentPage !== 'review' && <Hero />}
         {currentPage === 'upload' && <PhotoUpload />}
         {currentPage === 'multiple' && <MultipleUpload />}
         {currentPage === 'gallery' && <PhotoGallery />}
+        {currentPage === 'review' && <ReviewPhotos />}
         {currentPage === 'admin' && isAdmin && <AdminDashboard />}
       </main>
 

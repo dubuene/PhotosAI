@@ -21,6 +21,12 @@ export function Navigation({ currentPage, setCurrentPage, isAdmin }) {
       >
         🖼️ Gallery
       </button>
+      <button
+        className={`nav-link review-link ${currentPage === 'review' ? 'active' : ''}`}
+        onClick={() => setCurrentPage('review')}
+      >
+        📋 Review
+      </button>
       {isAdmin && (
         <button
           className={`nav-link admin-link ${currentPage === 'admin' ? 'active' : ''}`}

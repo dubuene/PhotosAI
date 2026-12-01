@@ -133,7 +133,10 @@ export function PhotoGallery() {
                 <img src={selectedPhoto.imageData} alt={selectedPhoto.title} />
               </div>
               <div className="detail-info">
-                <h3>{selectedPhoto.title}</h3>
+                <div className="detail-header">
+                  <h3>{selectedPhoto.title}</h3>
+                  {selectedPhoto.flagged && <span className="review-badge">📋 REVIEW</span>}
+                </div>
                 {selectedPhoto.description && (
                   <p className="description">{selectedPhoto.description}</p>
                 )}

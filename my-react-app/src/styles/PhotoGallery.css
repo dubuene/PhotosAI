@@ -178,6 +178,30 @@
   background-color: #7f8c8d;
 }
 
+.detail-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.detail-header h3 {
+  margin: 0;
+  flex: 1;
+}
+
+.review-badge {
+  background: linear-gradient(135deg, #ff6b6b 0%, #ef5350 100%);
+  color: white;
+  padding: 0.5rem 1rem;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(255, 107, 107, 0.3);
+}
+
 .error-message {
   background-color: #f8d7da;
   color: #721c24;
