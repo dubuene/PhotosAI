@@ -36,7 +36,7 @@
 
 .form-group input:focus {
   outline: none;
-  border-color: #4CAF50;
+  border-color: #00a9b5;
   box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1);
 }
 
@@ -57,7 +57,7 @@
 .submit-btn {
   width: 100%;
   padding: 0.75rem;
-  background-color: #4CAF50;
+  background-color: #00a9b5;
   color: white;
   border: none;
   border-radius: 4px;
@@ -68,7 +68,7 @@
 }
 
 .submit-btn:hover:not(:disabled) {
-  background-color: #45a049;
+  background-color: #008a93;
 }
 
 .submit-btn:disabled {
@@ -91,7 +91,7 @@
 .toggle-btn {
   background: none;
   border: none;
-  color: #4CAF50;
+  color: #00a9b5;
   cursor: pointer;
   font-weight: 600;
   text-decoration: underline;
@@ -99,7 +99,7 @@
 }
 
 .toggle-btn:hover {
-  color: #45a049;
+  color: #008a93;
 }
 
 .user-info {

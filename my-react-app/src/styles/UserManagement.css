@@ -108,7 +108,7 @@
 
 .role-badge.member {
   background: #e8f5e9;
-  color: #4CAF50;
+  color: #00a9b5;
   border: 1px solid #81c784;
 }
 
@@ -128,12 +128,12 @@
 }
 
 .btn-promote {
-  background-color: #4CAF50;
+  background-color: #00a9b5;
   color: white;
 }
 
 .btn-promote:hover:not(:disabled) {
-  background-color: #45a049;
+  background-color: #008a93;
   transform: translateY(-2px);
   box-shadow: 0 2px 8px rgba(76, 175, 80, 0.3);
 }

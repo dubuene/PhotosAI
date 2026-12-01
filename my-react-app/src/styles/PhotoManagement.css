@@ -34,14 +34,14 @@
 }
 
 .tab:hover {
-  border-color: #4CAF50;
-  color: #4CAF50;
+  border-color: #00a9b5;
+  color: #00a9b5;
 }
 
 .tab.active {
-  background: #4CAF50;
+  background: #00a9b5;
   color: white;
-  border-color: #4CAF50;
+  border-color: #00a9b5;
 }
 
 .tab.warning {
@@ -246,7 +246,7 @@
 .edit-section input:focus,
 .edit-section textarea:focus {
   outline: none;
-  border-color: #4CAF50;
+  border-color: #00a9b5;
   box-shadow: 0 0 0 2px rgba(76, 175, 80, 0.1);
 }
 
@@ -292,12 +292,12 @@
 }
 
 .btn-approve {
-  background: #4CAF50;
+  background: #00a9b5;
   color: white;
 }
 
 .btn-approve:hover:not(:disabled) {
-  background: #45a049;
+  background: #008a93;
 }
 
 .btn-delete {
@@ -310,12 +310,12 @@
 }
 
 .btn-save {
-  background: #4CAF50;
+  background: #00a9b5;
   color: white;
 }
 
 .btn-save:hover:not(:disabled) {
-  background: #45a049;
+  background: #008a93;
 }
 
 .btn-cancel {
