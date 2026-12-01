@@ -1,29 +1,41 @@
 import { useState, useEffect } from 'react';
-import { useFirestore } from '../hooks/useFirestore';
-import { deleteDoc, doc } from 'firebase/firestore';
+import { collection, onSnapshot, query, orderBy, deleteDoc, doc } from 'firebase/firestore';
 import { db } from '../firebase';
 import '../styles/PhotoGallery.css';
 
 export function PhotoGallery() {
-  const { getDocuments, loading, error } = useFirestore('photos');
   const [photos, setPhotos] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [deleteError, setDeleteError] = useState(null);
   const [selectedPhoto, setSelectedPhoto] = useState(null);
 
   useEffect(() => {
-    loadPhotos();
-  }, []);
-
-  const loadPhotos = async () => {
+    setLoading(true);
     try {
-      const docs = await getDocuments();
-      setPhotos(docs.sort((a, b) =>
-        new Date(b.uploadedAt) - new Date(a.uploadedAt)
-      ));
+      const q = query(
+        collection(db, 'photos'),
+        orderBy('uploadedAt', 'desc')
+      );
+
+      const unsubscribe = onSnapshot(q, (snapshot) => {
+        const docs = snapshot.docs.map(doc => ({
+          id: doc.id,
+          ...doc.data()
+        }));
+        setPhotos(docs);
+        setLoading(false);
+      }, (err) => {
+        setError(err.message);
+        setLoading(false);
+      });
+
+      return unsubscribe;
     } catch (err) {
-      console.error('Error loading photos:', err);
+      setError(err.message);
+      setLoading(false);
     }
-  };
+  }, []);
 
   const handleDelete = async (photoId) => {
     if (!window.confirm('Are you sure you want to delete this photo?')) {
