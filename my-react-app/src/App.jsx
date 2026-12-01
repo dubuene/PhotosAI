@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Login } from './components/Login'
 import { Navigation } from './components/Navigation'
 import { PhotoUpload } from './components/PhotoUpload'
+import { MultipleUpload } from './components/MultipleUpload'
 import { PhotoGallery } from './components/PhotoGallery'
 import './App.css'
 
@@ -20,6 +21,7 @@ function App() {
 
       <main className="app-main">
         {currentPage === 'upload' && <PhotoUpload />}
+        {currentPage === 'multiple' && <MultipleUpload />}
         {currentPage === 'gallery' && <PhotoGallery />}
       </main>
 

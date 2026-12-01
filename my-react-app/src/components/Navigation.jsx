@@ -11,6 +11,12 @@ export function Navigation({ currentPage, setCurrentPage }) {
         📸 Single Image
       </button>
       <button
+        className={`nav-link ${currentPage === 'multiple' ? 'active' : ''}`}
+        onClick={() => setCurrentPage('multiple')}
+      >
+        📁 Multiple Upload
+      </button>
+      <button
         className={`nav-link ${currentPage === 'gallery' ? 'active' : ''}`}
         onClick={() => setCurrentPage('gallery')}
       >
