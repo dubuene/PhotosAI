@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { signInWithPopup, GoogleAuthProvider, GithubAuthProvider } from 'firebase/auth';
+import { auth } from '../firebase';
 import { useAuth } from '../hooks/useAuth';
 import '../styles/Login.css';
 
@@ -9,6 +11,7 @@ export function Login() {
   const [isSignUp, setIsSignUp] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [socialLoading, setSocialLoading] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -27,6 +30,32 @@ export function Login() {
       setError(err.message);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleGoogleSignIn = async () => {
+    setSocialLoading(true);
+    setError('');
+    try {
+      const provider = new GoogleAuthProvider();
+      await signInWithPopup(auth, provider);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSocialLoading(false);
+    }
+  };
+
+  const handleGithubSignIn = async () => {
+    setSocialLoading(true);
+    setError('');
+    try {
+      const provider = new GithubAuthProvider();
+      await signInWithPopup(auth, provider);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSocialLoading(false);
     }
   };
 
@@ -105,6 +134,29 @@ export function Login() {
               {isSignUp ? 'Login' : 'Sign Up'}
             </button>
           </p>
+        </div>
+
+        <div className="divider">
+          <span>or</span>
+        </div>
+
+        <div className="social-login">
+          <button
+            type="button"
+            onClick={handleGoogleSignIn}
+            disabled={socialLoading}
+            className="social-btn google-btn"
+          >
+            🔵 Google
+          </button>
+          <button
+            type="button"
+            onClick={handleGithubSignIn}
+            disabled={socialLoading}
+            className="social-btn github-btn"
+          >
+            ⚫ GitHub
+          </button>
         </div>
       </div>
     </div>
