@@ -5,7 +5,7 @@ import '../styles/UserManagement.css';
 
 export function UserManagement() {
   const [users, setUsers] = useState([]);
-  const [adminUsers, setAdminUsers] = useState(new Set());
+  const [adminUsers, setAdminUsers] = useState(new Map()); // Map of uid -> email
   const [loading, setLoading] = useState(true);
   const [updating, setUpdating] = useState(false);
   const [updateError, setUpdateError] = useState(null);
@@ -13,28 +13,28 @@ export function UserManagement() {
   useEffect(() => {
     setLoading(true);
 
-    // Get all users from users collection
+    // Get all users from users collection (by uid)
     const unsubscribeUsers = onSnapshot(
       query(collection(db, 'users'), orderBy('createdAt', 'desc')),
       (snapshot) => {
-        const userList = snapshot.docs.map(doc => doc.data().email);
-        setUsers(userList.sort());
+        const userList = snapshot.docs.map(doc => ({
+          uid: doc.id,
+          email: doc.data().email
+        }));
+        setUsers(userList);
         setLoading(false);
       }
     );
 
-    // Get all admin users
+    // Get all admin users (by uid)
     const unsubscribeAdmins = onSnapshot(
       collection(db, 'admins'),
       (snapshot) => {
-        const adminEmails = new Set();
+        const adminMap = new Map();
         snapshot.docs.forEach((doc) => {
-          const data = doc.data();
-          if (data.email) {
-            adminEmails.add(data.email);
-          }
+          adminMap.set(doc.id, doc.data().email || doc.id);
         });
-        setAdminUsers(adminEmails);
+        setAdminUsers(adminMap);
       }
     );
 
@@ -44,14 +44,14 @@ export function UserManagement() {
     };
   }, []);
 
-  const handlePromoteToAdmin = async (email) => {
+  const handlePromoteToAdmin = async (uid, email) => {
     if (!window.confirm(`Make ${email} an admin?`)) return;
 
     setUpdating(true);
     setUpdateError(null);
     try {
-      // Add to admins collection using email as doc ID
-      await setDoc(doc(db, 'admins', email.replace(/[.#[\]]/g, '_')), {
+      // Add to admins collection using uid as doc ID
+      await setDoc(doc(db, 'admins', uid), {
         email: email,
         role: 'admin',
         addedAt: new Date().toISOString()
@@ -63,14 +63,14 @@ export function UserManagement() {
     }
   };
 
-  const handleDemoteToMember = async (email) => {
+  const handleDemoteToMember = async (uid, email) => {
     if (!window.confirm(`Remove admin access from ${email}?`)) return;
 
     setUpdating(true);
     setUpdateError(null);
     try {
       // Remove from admins collection
-      await deleteDoc(doc(db, 'admins', email.replace(/[.#[\]]/g, '_')));
+      await deleteDoc(doc(db, 'admins', uid));
     } catch (err) {
       setUpdateError(`Error demoting user: ${err.message}`);
     } finally {
@@ -78,8 +78,8 @@ export function UserManagement() {
     }
   };
 
-  const isUserAdmin = (email) => {
-    return adminUsers.has(email);
+  const isUserAdmin = (uid) => {
+    return adminUsers.has(uid);
   };
 
   if (loading) {
@@ -109,11 +109,11 @@ export function UserManagement() {
               </tr>
             </thead>
             <tbody>
-              {users.map((email) => {
-                const admin = isUserAdmin(email);
+              {users.map((user) => {
+                const admin = isUserAdmin(user.uid);
                 return (
-                  <tr key={email} className={admin ? 'admin-row' : ''}>
-                    <td className="email-cell">{email}</td>
+                  <tr key={user.uid} className={admin ? 'admin-row' : ''}>
+                    <td className="email-cell">{user.email}</td>
                     <td className="role-cell">
                       <span className={`role-badge ${admin ? 'admin' : 'member'}`}>
                         {admin ? '👑 Admin' : '👤 Member'}
@@ -122,7 +122,7 @@ export function UserManagement() {
                     <td className="actions-cell">
                       {admin ? (
                         <button
-                          onClick={() => handleDemoteToMember(email)}
+                          onClick={() => handleDemoteToMember(user.uid, user.email)}
                           disabled={updating}
                           className="btn-demote"
                         >
@@ -130,7 +130,7 @@ export function UserManagement() {
                         </button>
                       ) : (
                         <button
-                          onClick={() => handlePromoteToAdmin(email)}
+                          onClick={() => handlePromoteToAdmin(user.uid, user.email)}
                           disabled={updating}
                           className="btn-promote"
                         >
@@ -154,7 +154,7 @@ export function UserManagement() {
           <strong>Admins:</strong> {adminUsers.size}
         </p>
         <p>
-          <strong>Members:</strong> {users.length - adminUsers.size}
+          <strong>Members:</strong> {Math.max(0, users.length - adminUsers.size)}
         </p>
       </div>
     </div>
