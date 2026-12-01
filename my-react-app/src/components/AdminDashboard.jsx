@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { collection, onSnapshot, query, orderBy } from 'firebase/firestore';
 import { db } from '../firebase';
 import { PhotoManagement } from './PhotoManagement';
+import { UserManagement } from './UserManagement';
 import '../styles/AdminDashboard.css';
 
 export function AdminDashboard() {
@@ -107,6 +108,12 @@ export function AdminDashboard() {
         >
           Photo Management
         </button>
+        <button
+          className={`admin-tab ${activeTab === 'users' ? 'active' : ''}`}
+          onClick={() => setActiveTab('users')}
+        >
+          User Management
+        </button>
       </div>
 
       {activeTab === 'dashboard' && (
@@ -192,6 +199,8 @@ export function AdminDashboard() {
       )}
 
       {activeTab === 'photos' && <PhotoManagement />}
+
+      {activeTab === 'users' && <UserManagement />}
     </div>
   );
 }
