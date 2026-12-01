@@ -10,9 +10,9 @@ export function PhotoUpload() {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [uploadError, setUploadError] = useState(null);
+  const [dragActive, setDragActive] = useState(false);
 
-  const handleFileSelect = (e) => {
-    const file = e.target.files[0];
+  const processFile = (file) => {
     if (!file) return;
 
     if (!file.type.startsWith('image/')) {
@@ -31,6 +31,30 @@ export function PhotoUpload() {
       setUploadError(null);
     };
     reader.readAsDataURL(file);
+  };
+
+  const handleFileSelect = (e) => {
+    const file = e.target.files[0];
+    processFile(file);
+  };
+
+  const handleDrag = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.type === 'dragenter' || e.type === 'dragover') {
+      setDragActive(true);
+    } else if (e.type === 'dragleave') {
+      setDragActive(false);
+    }
+  };
+
+  const handleDrop = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setDragActive(false);
+
+    const file = e.dataTransfer.files[0];
+    processFile(file);
   };
 
   const handleUpload = async (e) => {
@@ -76,14 +100,30 @@ export function PhotoUpload() {
       )}
 
       <form onSubmit={handleUpload}>
-        <div className="form-group">
-          <label htmlFor="photo-input">Select Photo:</label>
+        <div
+          className={`drag-drop-zone ${dragActive ? 'active' : ''}`}
+          onDragEnter={handleDrag}
+          onDragLeave={handleDrag}
+          onDragOver={handleDrag}
+          onDrop={handleDrop}
+        >
+          <svg className="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+          <h3>Drag and drop your photo here</h3>
+          <p>or</p>
+          <label htmlFor="photo-input" className="file-input-label">
+            Click to browse
+          </label>
           <input
             id="photo-input"
             type="file"
             accept="image/*"
             onChange={handleFileSelect}
             disabled={!user || loading}
+            className="hidden-input"
           />
         </div>
 
