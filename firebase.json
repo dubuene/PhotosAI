@@ -1,6 +1,6 @@
 {
   "hosting": {
-    "public": "next.js-material-kit-pro-v1.3.2/next.js-material-kit-pro/.next",
+    "public": "my-react-app/dist",
     "ignore": [
       "firebase.json",
       "**/.*",
