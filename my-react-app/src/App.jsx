@@ -4,17 +4,20 @@ import { Navigation } from './components/Navigation'
 import { PhotoUpload } from './components/PhotoUpload'
 import { MultipleUpload } from './components/MultipleUpload'
 import { PhotoGallery } from './components/PhotoGallery'
+import { AdminDashboard } from './components/AdminDashboard'
+import { useAdmin } from './hooks/useAdmin'
 import './App.css'
 
 function App() {
   const [currentPage, setCurrentPage] = useState('upload');
+  const { isAdmin } = useAdmin();
 
   return (
     <div className="app-container">
       <header className="app-header">
         <h1>📸 PhotosAI Gallery</h1>
         <div className="header-right">
-          <Navigation currentPage={currentPage} setCurrentPage={setCurrentPage} />
+          <Navigation currentPage={currentPage} setCurrentPage={setCurrentPage} isAdmin={isAdmin} />
           <Login />
         </div>
       </header>
@@ -23,6 +26,7 @@ function App() {
         {currentPage === 'upload' && <PhotoUpload />}
         {currentPage === 'multiple' && <MultipleUpload />}
         {currentPage === 'gallery' && <PhotoGallery />}
+        {currentPage === 'admin' && isAdmin && <AdminDashboard />}
       </main>
 
       <footer className="app-footer">

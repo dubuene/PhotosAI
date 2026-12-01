@@ -1,7 +1,6 @@
-import { useState } from 'react';
 import '../styles/Navigation.css';
 
-export function Navigation({ currentPage, setCurrentPage }) {
+export function Navigation({ currentPage, setCurrentPage, isAdmin }) {
   return (
     <nav className="navigation">
       <button
@@ -22,6 +21,14 @@ export function Navigation({ currentPage, setCurrentPage }) {
       >
         🖼️ Gallery
       </button>
+      {isAdmin && (
+        <button
+          className={`nav-link admin-link ${currentPage === 'admin' ? 'active' : ''}`}
+          onClick={() => setCurrentPage('admin')}
+        >
+          📊 Admin
+        </button>
+      )}
     </nav>
   );
 }

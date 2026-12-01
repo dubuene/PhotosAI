@@ -25,6 +25,21 @@
   border-color: white;
 }
 
+.nav-link.admin-link {
+  background: rgba(255, 215, 0, 0.2);
+  border-color: rgba(255, 215, 0, 0.5);
+}
+
+.nav-link.admin-link:hover {
+  background: rgba(255, 215, 0, 0.3);
+  border-color: rgba(255, 215, 0, 0.8);
+}
+
+.nav-link.admin-link.active {
+  background: rgba(255, 215, 0, 0.4);
+  border-color: rgba(255, 215, 0, 1);
+}
+
 @media (max-width: 768px) {
   .navigation {
     gap: 0.5rem;
