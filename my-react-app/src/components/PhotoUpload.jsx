@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useAuth } from '../hooks/useAuth';
 import { useFirestore } from '../hooks/useFirestore';
+import { compressImage } from '../utils/imageCompression';
 import '../styles/PhotoUpload.css';
 
 export function PhotoUpload() {
@@ -12,7 +13,7 @@ export function PhotoUpload() {
   const [uploadError, setUploadError] = useState(null);
   const [dragActive, setDragActive] = useState(false);
 
-  const processFile = (file) => {
+  const processFile = async (file) => {
     if (!file) return;
 
     if (!file.type.startsWith('image/')) {
@@ -25,17 +26,18 @@ export function PhotoUpload() {
       return;
     }
 
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      setPreview(event.target.result);
+    try {
+      const compressedImage = await compressImage(file);
+      setPreview(compressedImage);
       setUploadError(null);
-    };
-    reader.readAsDataURL(file);
+    } catch (err) {
+      setUploadError('Error processing image. Please try again.');
+    }
   };
 
-  const handleFileSelect = (e) => {
+  const handleFileSelect = async (e) => {
     const file = e.target.files[0];
-    processFile(file);
+    await processFile(file);
   };
 
   const handleDrag = (e) => {
@@ -48,13 +50,13 @@ export function PhotoUpload() {
     }
   };
 
-  const handleDrop = (e) => {
+  const handleDrop = async (e) => {
     e.preventDefault();
     e.stopPropagation();
     setDragActive(false);
 
     const file = e.dataTransfer.files[0];
-    processFile(file);
+    await processFile(file);
   };
 
   const handleUpload = async (e) => {

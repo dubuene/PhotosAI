@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useAuth } from '../hooks/useAuth';
 import { useFirestore } from '../hooks/useFirestore';
+import { compressImage } from '../utils/imageCompression';
 import '../styles/MultipleUpload.css';
 
 export function MultipleUpload() {
@@ -53,19 +54,19 @@ export function MultipleUpload() {
     const newFiles = [];
 
     for (const file of validFiles) {
-      const imageData = await new Promise((resolve) => {
-        const reader = new FileReader();
-        reader.onload = (event) => resolve(event.target.result);
-        reader.readAsDataURL(file);
-      });
+      try {
+        const compressedImage = await compressImage(file);
 
-      newFiles.push({
-        id: Math.random(),
-        name: file.name,
-        imageData: imageData,
-        title: file.name.replace(/\.[^/.]+$/, ''),
-        description: ''
-      });
+        newFiles.push({
+          id: Math.random(),
+          name: file.name,
+          imageData: compressedImage,
+          title: file.name.replace(/\.[^/.]+$/, ''),
+          description: ''
+        });
+      } catch (err) {
+        console.error(`Error processing ${file.name}:`, err);
+      }
     }
 
     setFiles(prev => [...prev, ...newFiles]);
