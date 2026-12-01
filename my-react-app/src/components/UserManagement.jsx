@@ -13,17 +13,13 @@ export function UserManagement() {
   useEffect(() => {
     setLoading(true);
 
-    // Get all users from photos
-    const unsubscribePhotos = onSnapshot(
-      query(collection(db, 'photos'), orderBy('uploadedAt', 'desc')),
+    // Get all users from users collection
+    const unsubscribeUsers = onSnapshot(
+      query(collection(db, 'users'), orderBy('createdAt', 'desc')),
       (snapshot) => {
-        const userSet = new Set();
-        snapshot.docs.forEach((doc) => {
-          if (doc.data().uploadedBy) {
-            userSet.add(doc.data().uploadedBy);
-          }
-        });
-        setUsers(Array.from(userSet).sort());
+        const userList = snapshot.docs.map(doc => doc.data().email);
+        setUsers(userList.sort());
+        setLoading(false);
       }
     );
 
@@ -33,19 +29,17 @@ export function UserManagement() {
       (snapshot) => {
         const adminEmails = new Set();
         snapshot.docs.forEach((doc) => {
-          // Try to get email from the document data
           const data = doc.data();
           if (data.email) {
             adminEmails.add(data.email);
           }
         });
         setAdminUsers(adminEmails);
-        setLoading(false);
       }
     );
 
     return () => {
-      unsubscribePhotos();
+      unsubscribeUsers();
       unsubscribeAdmins();
     };
   }, []);

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { signInWithPopup, GoogleAuthProvider, GithubAuthProvider } from 'firebase/auth';
 import { auth } from '../firebase';
 import { useAuth } from '../hooks/useAuth';
+import { trackUser } from '../utils/userTracking';
 import '../styles/Login.css';
 
 export function Login() {
@@ -38,7 +39,8 @@ export function Login() {
     setError('');
     try {
       const provider = new GoogleAuthProvider();
-      await signInWithPopup(auth, provider);
+      const result = await signInWithPopup(auth, provider);
+      await trackUser(result.user);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -51,7 +53,8 @@ export function Login() {
     setError('');
     try {
       const provider = new GithubAuthProvider();
-      await signInWithPopup(auth, provider);
+      const result = await signInWithPopup(auth, provider);
+      await trackUser(result.user);
     } catch (err) {
       setError(err.message);
     } finally {

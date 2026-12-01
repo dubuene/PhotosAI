@@ -6,6 +6,7 @@ import {
   onAuthStateChanged
 } from 'firebase/auth';
 import { auth } from '../firebase';
+import { trackUser } from '../utils/userTracking';
 
 export function useAuth() {
   const [user, setUser] = useState(null);
@@ -13,8 +14,11 @@ export function useAuth() {
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
       setUser(currentUser);
+      if (currentUser) {
+        await trackUser(currentUser);
+      }
       setLoading(false);
     });
     return unsubscribe;
@@ -24,6 +28,7 @@ export function useAuth() {
     try {
       setError(null);
       const result = await createUserWithEmailAndPassword(auth, email, password);
+      await trackUser(result.user);
       return result.user;
     } catch (err) {
       setError(err.message);
@@ -35,6 +40,7 @@ export function useAuth() {
     try {
       setError(null);
       const result = await signInWithEmailAndPassword(auth, email, password);
+      await trackUser(result.user);
       return result.user;
     } catch (err) {
       setError(err.message);
