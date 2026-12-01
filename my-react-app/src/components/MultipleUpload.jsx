@@ -31,47 +31,57 @@ export function MultipleUpload() {
     }
   };
 
-  const processFiles = (fileList) => {
-    const newFiles = [];
+  const processFiles = async (fileList) => {
+    const validFiles = [];
+    const errors = [];
 
     for (let i = 0; i < fileList.length; i++) {
       const file = fileList[i];
       const error = validateFile(file);
 
       if (error) {
-        setUploadError(`${file.name}: ${error}`);
-        continue;
+        errors.push(`${file.name}: ${error}`);
+      } else {
+        validFiles.push(file);
       }
-
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        newFiles.push({
-          id: Math.random(),
-          name: file.name,
-          imageData: event.target.result,
-          title: file.name.replace(/\.[^/.]+$/, ''),
-          description: ''
-        });
-
-        if (newFiles.length === Array.from(fileList).filter(f => !validateFile(f)).length) {
-          setFiles(prev => [...prev, ...newFiles]);
-        }
-      };
-      reader.readAsDataURL(file);
     }
+
+    if (errors.length > 0) {
+      setUploadError(errors.join(', '));
+    }
+
+    const newFiles = [];
+
+    for (const file of validFiles) {
+      const imageData = await new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (event) => resolve(event.target.result);
+        reader.readAsDataURL(file);
+      });
+
+      newFiles.push({
+        id: Math.random(),
+        name: file.name,
+        imageData: imageData,
+        title: file.name.replace(/\.[^/.]+$/, ''),
+        description: ''
+      });
+    }
+
+    setFiles(prev => [...prev, ...newFiles]);
   };
 
-  const handleDrop = (e) => {
+  const handleDrop = async (e) => {
     e.preventDefault();
     e.stopPropagation();
     setDragActive(false);
     setUploadError(null);
-    processFiles(e.dataTransfer.files);
+    await processFiles(e.dataTransfer.files);
   };
 
-  const handleFileSelect = (e) => {
+  const handleFileSelect = async (e) => {
     setUploadError(null);
-    processFiles(e.target.files);
+    await processFiles(e.target.files);
   };
 
   const removeFile = (id) => {
