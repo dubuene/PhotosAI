@@ -3,6 +3,7 @@ import { collection, onSnapshot, query, orderBy } from 'firebase/firestore';
 import { db } from '../firebase';
 import { PhotoManagement } from './PhotoManagement';
 import { UserManagement } from './UserManagement';
+import { Analytics } from './Analytics';
 import '../styles/AdminDashboard.css';
 
 export function AdminDashboard() {
@@ -96,6 +97,12 @@ export function AdminDashboard() {
 
       {/* Tabs */}
       <div className="admin-tabs">
+        <button
+          className={`admin-tab ${activeTab === 'analytics' ? 'active' : ''}`}
+          onClick={() => setActiveTab('analytics')}
+        >
+          Analytics
+        </button>
         <button
           className={`admin-tab ${activeTab === 'dashboard' ? 'active' : ''}`}
           onClick={() => setActiveTab('dashboard')}
@@ -197,6 +204,8 @@ export function AdminDashboard() {
       )}
       </>
       )}
+
+      {activeTab === 'analytics' && <Analytics />}
 
       {activeTab === 'photos' && <PhotoManagement />}
 
