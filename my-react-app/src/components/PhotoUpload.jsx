@@ -10,8 +10,15 @@ export function PhotoUpload() {
   const [preview, setPreview] = useState(null);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
+  const [category, setCategory] = useState('Personal Digital');
   const [uploadError, setUploadError] = useState(null);
   const [dragActive, setDragActive] = useState(false);
+
+  const categories = [
+    { value: 'Midjourney', label: 'Midjourney', icon: '/midjourney.jpg' },
+    { value: 'Leonardo', label: 'Leonardo', icon: '/leonardo.png' },
+    { value: 'Personal Digital', label: 'Digital', icon: '/camera.svg' }
+  ];
 
   const processFile = async (file) => {
     if (!file) return;
@@ -76,6 +83,7 @@ export function PhotoUpload() {
       await addDocument({
         title: title.trim(),
         description: description.trim(),
+        category: category,
         imageData: preview,
         uploadedBy: user.email,
         uploadedAt: new Date().toISOString()
@@ -84,6 +92,7 @@ export function PhotoUpload() {
       setPreview(null);
       setTitle('');
       setDescription('');
+      setCategory('Personal Digital');
       setUploadError(null);
       alert('Photo uploaded successfully!');
     } catch (err) {
@@ -141,6 +150,26 @@ export function PhotoUpload() {
             </button>
           </div>
         )}
+
+        <div className="category-section">
+          <label>Category:</label>
+          <div className="category-buttons">
+            {categories.map(cat => (
+              <button
+                key={cat.value}
+                type="button"
+                className={`category-btn ${category === cat.value ? 'active' : ''}`}
+                onClick={() => setCategory(cat.value)}
+                disabled={!user || loading}
+              >
+                {cat.icon && (
+                  <img src={cat.icon} alt={cat.label} className="category-icon" />
+                )}
+                <span className="category-label">{cat.label}</span>
+              </button>
+            ))}
+          </div>
+        </div>
 
         <div className="form-group">
           <label htmlFor="title">Title:</label>

@@ -122,6 +122,7 @@ export function PhotoGallery() {
                 <img src={photo.imageData} alt={photo.title} />
                 <div className="photo-card-overlay">
                   <h3>{photo.title}</h3>
+                  {photo.category && <span className="category-badge">{photo.category}</span>}
                 </div>
               </div>
             ))}
@@ -141,6 +142,9 @@ export function PhotoGallery() {
                   <p className="description">{selectedPhoto.description}</p>
                 )}
                 <div className="photo-metadata">
+                  {selectedPhoto.category && (
+                    <p><strong>Category:</strong> {selectedPhoto.category}</p>
+                  )}
                   <p><strong>Uploaded by:</strong> {selectedPhoto.uploadedBy}</p>
                   <p><strong>Date:</strong> {formatDate(selectedPhoto.uploadedAt)}</p>
                 </div>

@@ -99,6 +99,7 @@ export function ReviewPhotos() {
                   <img src={photo.imageData} alt={photo.title} />
                   <div className="item-info">
                     <h4>{photo.title}</h4>
+                    {photo.category && <p className="item-category">📂 {photo.category}</p>}
                     <p className="flagged-label">🚩 Flagged by: {photo.flaggedBy || 'Unknown'}</p>
                     <p className="flagged-date">{formatDate(photo.flaggedAt)}</p>
                   </div>
@@ -122,6 +123,13 @@ export function ReviewPhotos() {
                   <label>Description:</label>
                   <p>{selectedPhoto.description || '(No description)'}</p>
                 </div>
+
+                {selectedPhoto.category && (
+                  <div className="detail-section">
+                    <label>Category:</label>
+                    <p>{selectedPhoto.category}</p>
+                  </div>
+                )}
 
                 <div className="detail-section">
                   <label>Uploaded by:</label>

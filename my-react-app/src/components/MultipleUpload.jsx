@@ -11,6 +11,13 @@ export function MultipleUpload() {
   const [dragActive, setDragActive] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState(null);
+  const [defaultCategory, setDefaultCategory] = useState('Personal Digital');
+
+  const categories = [
+    { value: 'Midjourney', label: 'Midjourney', icon: '/midjourney.jpg' },
+    { value: 'Leonardo', label: 'Leonardo', icon: '/leonardo.png' },
+    { value: 'Personal Digital', label: 'Digital', icon: '/camera.svg' }
+  ];
 
   const validateFile = (file) => {
     if (!file.type.startsWith('image/')) {
@@ -62,7 +69,8 @@ export function MultipleUpload() {
           name: file.name,
           imageData: compressedImage,
           title: file.name.replace(/\.[^/.]+$/, ''),
-          description: ''
+          description: '',
+          category: defaultCategory
         });
       } catch (err) {
         console.error(`Error processing ${file.name}:`, err);
@@ -117,6 +125,7 @@ export function MultipleUpload() {
         await addDocument({
           title: file.title.trim() || file.name,
           description: file.description.trim(),
+          category: file.category,
           imageData: file.imageData,
           uploadedBy: user.email,
           uploadedAt: new Date().toISOString()
@@ -183,6 +192,27 @@ export function MultipleUpload() {
           {uploadError}
         </div>
       )}
+
+      {/* Category Selection */}
+      <div className="category-section">
+        <label>Default Category for All Photos:</label>
+        <div className="category-buttons">
+          {categories.map(cat => (
+            <button
+              key={cat.value}
+              type="button"
+              className={`category-btn ${defaultCategory === cat.value ? 'active' : ''}`}
+              onClick={() => setDefaultCategory(cat.value)}
+              disabled={!user || uploading}
+            >
+              {cat.icon && (
+                <img src={cat.icon} alt={cat.label} className="category-icon" />
+              )}
+              <span className="category-label">{cat.label}</span>
+            </button>
+          ))}
+        </div>
+      </div>
 
       {files.length > 0 && (
         <div className="files-list">

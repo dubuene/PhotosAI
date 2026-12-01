@@ -178,6 +178,72 @@
   cursor: not-allowed;
 }
 
+.category-section {
+  background: white;
+  padding: 1.5rem;
+  border-radius: 8px;
+  margin-bottom: 2rem;
+  margin-top: 1.5rem;
+}
+
+.category-section label {
+  display: block;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 1rem;
+}
+
+.category-buttons {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.category-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1rem;
+  border: 2px solid #ddd;
+  background: white;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  min-width: 100px;
+}
+
+.category-btn:hover:not(:disabled) {
+  border-color: #00a9b5;
+  box-shadow: 0 2px 8px rgba(0, 169, 181, 0.2);
+  transform: translateY(-2px);
+}
+
+.category-btn.active {
+  background: linear-gradient(135deg, rgba(0, 169, 181, 0.1) 0%, rgba(0, 212, 212, 0.05) 100%);
+  border-color: #00a9b5;
+  box-shadow: 0 4px 12px rgba(0, 169, 181, 0.3);
+}
+
+.category-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.category-icon {
+  width: 50px;
+  height: 50px;
+  object-fit: contain;
+  margin-bottom: 0.25rem;
+}
+
+.category-label {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: #333;
+  text-align: center;
+}
+
 .action-buttons {
   display: flex;
   gap: 1rem;
