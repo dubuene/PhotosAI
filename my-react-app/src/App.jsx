@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { Login } from './components/Login'
 import { Navigation } from './components/Navigation'
+import { Hero } from './components/Hero'
 import { PhotoUpload } from './components/PhotoUpload'
 import { MultipleUpload } from './components/MultipleUpload'
 import { PhotoGallery } from './components/PhotoGallery'
 import { AdminDashboard } from './components/AdminDashboard'
 import { useAdmin } from './hooks/useAdmin'
+import './styles/buttons.css'
 import './App.css'
 
 function App() {
@@ -23,6 +25,7 @@ function App() {
       </header>
 
       <main className="app-main">
+        {currentPage !== 'admin' && <Hero />}
         {currentPage === 'upload' && <PhotoUpload />}
         {currentPage === 'multiple' && <MultipleUpload />}
         {currentPage === 'gallery' && <PhotoGallery />}
