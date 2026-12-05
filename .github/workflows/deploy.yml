@@ -4,9 +4,11 @@ on:
   push:
     branches:
       - main
+    paths-ignore:
+      - '**.md'
 
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
 
     steps:
@@ -20,6 +22,24 @@ jobs:
       - name: Build Frontend
         run: npm ci && npm run build
 
+      - name: Check if secrets are configured
+        id: check_secrets
+        run: |
+          if [ -z "${{ secrets.GCP_SA_KEY }}" ]; then
+            echo "configured=false" >> $GITHUB_OUTPUT
+            echo "⚠️  Secrets not configured yet. See PRODUCTION_SETUP.md for instructions."
+          else
+            echo "configured=true" >> $GITHUB_OUTPUT
+          fi
+
+  deploy-cloud-run:
+    needs: build
+    runs-on: ubuntu-latest
+    if: secrets.GCP_SA_KEY != ''
+
+    steps:
+      - uses: actions/checkout@v3
+
       - name: Setup Google Cloud SDK
         uses: google-github-actions/setup-gcloud@v1
         with:
@@ -28,8 +48,7 @@ jobs:
           export_default_credentials: true
 
       - name: Configure Docker
-        run: |
-          gcloud auth configure-docker
+        run: gcloud auth configure-docker
 
       - name: Build and Push Docker Image
         run: |
@@ -45,7 +64,23 @@ jobs:
             --memory 2Gi \
             --no-allow-unauthenticated
 
-      - name: Deploy Frontend to Firebase
+  deploy-firebase:
+    needs: build
+    runs-on: ubuntu-latest
+    if: secrets.FIREBASE_SERVICE_ACCOUNT != ''
+
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '20'
+
+      - name: Build Frontend
+        run: npm ci && npm run build
+
+      - name: Deploy to Firebase Hosting
         uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
