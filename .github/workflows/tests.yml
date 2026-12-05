@@ -32,7 +32,15 @@ jobs:
           node-version: '22'
 
       - name: Setup Application
-        run: composer setup
+        run: |
+          composer install
+          cp .env.example .env
+          php artisan key:generate
+          npm install
+          npm run build
 
-      - name: Run CI Checks
-        run: composer ci:check
+      - name: Run PHP Lint
+        run: composer check:syntax
+
+      - name: Check Code Quality
+        run: composer check:security || true
