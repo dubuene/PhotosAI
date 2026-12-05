@@ -1,16 +1,23 @@
 name: Deploy to Production
 
+# Manual trigger only until secrets are configured
 on:
-  push:
-    branches:
-      - main
-    paths-ignore:
-      - '**.md'
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Deploy to:'
+        required: true
+        default: 'all'
+        type: choice
+        options:
+          - 'all'
+          - 'cloud-run'
+          - 'firebase'
 
 jobs:
   build:
     runs-on: ubuntu-latest
-
+    
     steps:
       - uses: actions/checkout@v3
 
@@ -19,26 +26,25 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Build Frontend
-        run: npm ci && npm run build
+      - name: Install dependencies
+        run: npm ci
 
-      - name: Check if secrets are configured
-        id: check_secrets
-        run: |
-          if [ -z "${{ secrets.GCP_SA_KEY }}" ]; then
-            echo "configured=false" >> $GITHUB_OUTPUT
-            echo "⚠️  Secrets not configured yet. See PRODUCTION_SETUP.md for instructions."
-          else
-            echo "configured=true" >> $GITHUB_OUTPUT
-          fi
+      - name: Build Frontend
+        run: npm run build
 
   deploy-cloud-run:
     needs: build
     runs-on: ubuntu-latest
-    if: secrets.GCP_SA_KEY != ''
-
+    if: github.event.inputs.environment == 'all' || github.event.inputs.environment == 'cloud-run'
     steps:
       - uses: actions/checkout@v3
+
+      - name: Check GCP secrets
+        run: |
+          if [ -z "${{ secrets.GCP_SA_KEY }}" ]; then
+            echo "ERROR: GCP_SA_KEY secret not configured"
+            exit 1
+          fi
 
       - name: Setup Google Cloud SDK
         uses: google-github-actions/setup-gcloud@v1
@@ -67,18 +73,16 @@ jobs:
   deploy-firebase:
     needs: build
     runs-on: ubuntu-latest
-    if: secrets.FIREBASE_SERVICE_ACCOUNT != ''
-
+    if: github.event.inputs.environment == 'all' || github.event.inputs.environment == 'firebase'
     steps:
       - uses: actions/checkout@v3
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v3
-        with:
-          node-version: '20'
-
-      - name: Build Frontend
-        run: npm ci && npm run build
+      - name: Check Firebase secrets
+        run: |
+          if [ -z "${{ secrets.FIREBASE_SERVICE_ACCOUNT }}" ]; then
+            echo "ERROR: FIREBASE_SERVICE_ACCOUNT secret not configured"
+            exit 1
+          fi
 
       - name: Deploy to Firebase Hosting
         uses: FirebaseExtended/action-hosting-deploy@v0
